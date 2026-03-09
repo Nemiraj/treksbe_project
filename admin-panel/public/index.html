@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Panel Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      body {
+        background-color: #0f172a;
+        color: #e5e7eb;
+      }
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 240px;
+        background: linear-gradient(180deg, #020617, #111827);
+        border-right: 1px solid #1f2937;
+        padding: 1.25rem;
+      }
+      .sidebar h1 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #f97316;
+      }
+      .nav-section {
+        margin-top: 1.5rem;
+      }
+      .nav-title {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+      }
+      .nav-item {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+        color: #d1d5db;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.15s, color 0.15s;
+      }
+      .nav-item span.icon {
+        font-size: 0.9rem;
+      }
+      .nav-item.active,
+      .nav-item:hover {
+        background-color: #111827;
+        color: #f97316;
+      }
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid #1f2937;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(16px);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .pill {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 9999px;
+        border: 1px solid #1f2937;
+        color: #9ca3af;
+      }
+      .badge-role {
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: linear-gradient(90deg, #f97316, #facc15);
+        color: #111827;
+      }
+      .btn {
+        border-radius: 9999px;
+        padding: 0.4rem 0.9rem;
+        border: 1px solid #374151;
+        background: #111827;
+        color: #e5e7eb;
+        font-size: 0.8rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .btn-primary {
+        background: linear-gradient(90deg, #f97316, #ea580c);
+        border-color: transparent;
+        color: #111827;
+        font-weight: 600;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .content {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      .card {
+        background: radial-gradient(circle at top left, #1f2937, #020617);
+        border-radius: 0.9rem;
+        border: 1px solid #1f2937;
+        padding: 1rem;
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+      .card-title {
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9ca3af;
+      }
+      .stat-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #e5e7eb;
+      }
+      .stat-sub {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-top: 0.25rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      th,
+      td {
+        padding: 0.5rem 0.35rem;
+        border-bottom: 1px solid #111827;
+        text-align: left;
+      }
+      th {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #6b7280;
+      }
+      tr:hover td {
+        background-color: #020617;
+      }
+      .status-pill {
+        border-radius: 9999px;
+        padding: 0.15rem 0.6rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .status-AVAILABLE {
+        background-color: rgba(16, 185, 129, 0.12);
+        color: #6ee7b7;
+      }
+      .status-PENDING {
+        background-color: rgba(234, 179, 8, 0.12);
+        color: #facc15;
+      }
+      .status-SOLD {
+        background-color: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+      }
+      .status-COMPLETED {
+        background-color: rgba(16, 185, 129, 0.12);
+        color: #6ee7b7;
+      }
+      .status-PENDING_SALE {
+        background-color: rgba(234, 179, 8, 0.12);
+        color: #facc15;
+      }
+      .tag {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.45rem;
+        border-radius: 9999px;
+        border: 1px solid #1f2937;
+        color: #9ca3af;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        margin-bottom: 0.6rem;
+      }
+      .field label {
+        font-size: 0.75rem;
+        color: #9ca3af;
+      }
+      .field input,
+      .field select {
+        padding: 0.4rem 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid #1f2937;
+        background-color: #020617;
+        color: #e5e7eb;
+        font-size: 0.85rem;
+      }
+      .field-row {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .field-row .field {
+        flex: 1;
+      }
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+      }
+      .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #e5e7eb;
+      }
+      .section-sub {
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+      .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1f2937, #020617);
+      }
+      .login-card {
+        background-color: #020617;
+        border-radius: 1rem;
+        padding: 2rem;
+        border: 1px solid #1f2937;
+        width: 100%;
+        max-width: 380px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      }
+      .login-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        color: #f9fafb;
+      }
+      .login-sub {
+        font-size: 0.85rem;
+        color: #9ca3af;
+        margin-bottom: 1.2rem;
+      }
+      .role-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 1rem;
+      }
+      .role-pill {
+        padding: 0.25rem 0.55rem;
+        font-size: 0.7rem;
+        border-radius: 9999px;
+        border: 1px dashed #374151;
+        color: #9ca3af;
+      }
+      .error-text {
+        font-size: 0.8rem;
+        color: #fca5a5;
+        margin-top: 0.25rem;
+      }
+      .muted {
+        color: #6b7280;
+      }
+      .activities-list {
+        list-style: none;
+        font-size: 0.8rem;
+      }
+      .activities-list li {
+        padding: 0.35rem 0;
+        border-bottom: 1px dashed #111827;
+      }
+      .activities-list li:last-child {
+        border-bottom: none;
+      }
+      .activities-meta {
+        font-size: 0.7rem;
+        color: #6b7280;
+      }
+      @media (max-width: 768px) {
+        .app-shell {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          display: flex;
+          flex-direction: row;
+          overflow-x: auto;
+        }
+        .nav-section {
+          margin-top: 0;
+          display: flex;
+          gap: 0.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React & Babel via CDN for quick setup -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script type="text/babel">
+      const API_BASE = '/api';
+
+      function useAuth() {
+        const [user, setUser] = React.useState(() => {
+          const raw = localStorage.getItem('admin_user');
+          return raw ? JSON.parse(raw) : null;
+        });
+        const [token, setToken] = React.useState(() => localStorage.getItem('admin_token') || null);
+
+        const login = async (email, password) => {
+          const res = await fetch(\`\${API_BASE}/auth/login\`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || 'Login failed');
+          }
+          const data = await res.json();
+          setUser(data.user);
+          setToken(data.token);
+          localStorage.setItem('admin_user', JSON.stringify(data.user));
+          localStorage.setItem('admin_token', data.token);
+        };
+
+        const logout = () => {
+          setUser(null);
+          setToken(null);
+          localStorage.removeItem('admin_user');
+          localStorage.removeItem('admin_token');
+        };
+
+        const authFetch = React.useCallback(
+          async (url, options = {}) => {
+            const headers = {
+              ...(options.headers || {}),
+              Authorization: token ? \`Bearer \${token}\` : undefined,
+              'Content-Type': 'application/json',
+            };
+            const res = await fetch(url, { ...options, headers });
+            if (res.status === 401) {
+              logout();
+            }
+            return res;
+          },
+          [token]
+        );
+
+        return { user, token, login, logout, authFetch };
+      }
+
+      function LoginScreen({ onLogin, loading, error }) {
+        const [email, setEmail] = React.useState('superadmin@example.com');
+        const [password, setPassword] = React.useState('superadmin123');
+
+        return (
+          <div className="login-wrapper">
+            <div className="login-card">
+              <div className="pill">Admin Panel System</div>
+              <h1 className="login-title">Sign in</h1>
+              <p className="login-sub">
+                Use one of the demo accounts or your own employee credentials.
+              </p>
+
+              <div className="role-pills">
+                <span className="role-pill">Super Admin: superadmin@example.com / superadmin123</span>
+                <span className="role-pill">Admin: admin@example.com / admin123</span>
+                <span className="role-pill">Sales: sales@example.com / sales123</span>
+              </div>
+
+              <div className="field">
+                <label>Email</label>
+                <input value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
+              </div>
+              <div className="field">
+                <label>Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                />
+              </div>
+
+              {error && <div className="error-text">{error}</div>}
+
+              <button
+                className="btn btn-primary"
+                style={{ width: '100%', marginTop: '0.75rem' }}
+                disabled={loading}
+                onClick={() => onLogin(email, password)}
+              >
+                {loading ? 'Signing in…' : 'Sign in'}
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      function DashboardOverview({ auth }) {
+        const [stats, setStats] = React.useState(null);
+        const [activities, setActivities] = React.useState([]);
+
+        React.useEffect(() => {
+          let cancelled = false;
+          const load = async () => {
+            const [sRes, aRes] = await Promise.all([
+              auth.authFetch(\`\${API_BASE}/dashboard/overview\`),
+              auth.authFetch(\`\${API_BASE}/dashboard/recent-activities\`)
+            ]);
+            if (!sRes.ok || !aRes.ok) return;
+            const sData = await sRes.json();
+            const aData = await aRes.json();
+            if (!cancelled) {
+              setStats(sData);
+              setActivities(aData);
+            }
+          };
+          load();
+          return () => {
+            cancelled = true;
+          };
+        }, [auth]);
+
+        if (!stats) {
+          return <div>Loading overview…</div>;
+        }
+
+        return (
+          <>
+            <div className="grid">
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Total Properties</span>
+                  <span className="tag">All statuses</span>
+                </div>
+                <div className="stat-value">{stats.totalProperties}</div>
+                <div className="stat-sub">
+                  {stats.availableProperties} available · {stats.pendingProperties} pending ·{' '}
+                  {stats.soldProperties} sold
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Employees</span>
+                </div>
+                <div className="stat-value">{stats.totalEmployees}</div>
+                <div className="stat-sub">Super Admin, Admins &amp; Sales</div>
+              </div>
+              {auth.user.role === 'SALES' && (
+                <div className="card">
+                  <div className="card-header">
+                    <span className="card-title">My Pipeline</span>
+                  </div>
+                  <div className="stat-value">{stats.roleSpecific.myProperties}</div>
+                  <div className="stat-sub">
+                    {stats.roleSpecific.myPending} pending · {stats.roleSpecific.mySold} closed
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="grid">
+              <div className="card">
+                <div className="section-header">
+                  <div>
+                    <div className="section-title">Recent Activity</div>
+                    <div className="section-sub">Latest logins, property and sales changes</div>
+                  </div>
+                </div>
+                {activities.length === 0 ? (
+                  <div className="muted" style={{ fontSize: '0.8rem' }}>
+                    No activity yet.
+                  </div>
+                ) : (
+                  <ul className="activities-list">
+                    {activities.map(a => (
+                      <li key={a.id}>
+                        <div>{a.description}</div>
+                        <div className="activities-meta">
+                          {a.user ? `${a.user.name} · ${a.user.role}` : 'System'} ·{' '}
+                          {new Date(a.timestamp).toLocaleString()}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </>
+        );
+      }
+
+      function PropertiesView({ auth }) {
+        const [items, setItems] = React.useState([]);
+        const [loading, setLoading] = React.useState(false);
+        const [search, setSearch] = React.useState('');
+        const [status, setStatus] = React.useState('');
+        const [form, setForm] = React.useState({
+          title: '',
+          location: '',
+          price: '',
+          status: 'AVAILABLE'
+        });
+        const [message, setMessage] = React.useState('');
+
+        const canManage = auth.user.role === 'SUPER_ADMIN' || auth.user.role === 'ADMIN';
+
+        const load = React.useCallback(
+          async (filters = {}) => {
+            setLoading(true);
+            const params = new URLSearchParams(filters).toString();
+            const res = await auth.authFetch(\`\${API_BASE}/properties\${params ? \`?\${params}\` : ''}\`);
+            setLoading(false);
+            if (!res.ok) return;
+            const data = await res.json();
+            setItems(data);
+          },
+          [auth]
+        );
+
+        React.useEffect(() => {
+          load();
+        }, [load]);
+
+        const reloadWithFilters = () => {
+          const filters = {};
+          if (search) filters.search = search;
+          if (status) filters.status = status;
+          load(filters);
+        };
+
+        const handleCreate = async e => {
+          e.preventDefault();
+          setMessage('');
+          const res = await auth.authFetch(\`\${API_BASE}/properties\`, {
+            method: 'POST',
+            body: JSON.stringify({
+              title: form.title,
+              location: form.location,
+              price: Number(form.price),
+              status: form.status
+            })
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            setMessage(err.message || 'Failed to create property');
+            return;
+          }
+          setForm({ title: '', location: '', price: '', status: 'AVAILABLE' });
+          reloadWithFilters();
+          setMessage('Property created');
+        };
+
+        const handleStatusChange = async (id, newStatus) => {
+          const res = await auth.authFetch(\`\${API_BASE}/properties/\${id}\`, {
+            method: 'PUT',
+            body: JSON.stringify({ status: newStatus })
+          });
+          if (res.ok) reloadWithFilters();
+        };
+
+        return (
+          <>
+            <div className="section-header">
+              <div>
+                <div className="section-title">Properties</div>
+                <div className="section-sub">
+                  {canManage
+                    ? 'Manage all properties, assignments and statuses.'
+                    : 'View and work with properties assigned to you.'}
+                </div>
+              </div>
+              <div className="field-row" style={{ maxWidth: '420px' }}>
+                <div className="field">
+                  <label>Search</label>
+                  <input
+                    placeholder="Title or location…"
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && reloadWithFilters()}
+                  />
+                </div>
+                <div className="field">
+                  <label>Status</label>
+                  <select value={status} onChange={e => setStatus(e.target.value)}>
+                    <option value="">All</option>
+                    <option value="AVAILABLE">Available</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="SOLD">Sold</option>
+                  </select>
+                </div>
+                <div className="field" style={{ alignSelf: 'flex-end' }}>
+                  <button className="btn" onClick={reloadWithFilters}>
+                    Filter
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid">
+              {canManage && (
+                <div className="card">
+                  <div className="card-header">
+                    <span className="card-title">Add Property</span>
+                  </div>
+                  <form onSubmit={handleCreate}>
+                    <div className="field">
+                      <label>Title</label>
+                      <input
+                        value={form.title}
+                        onChange={e => setForm({ ...form, title: e.target.value })}
+                      />
+                    </div>
+                    <div className="field">
+                      <label>Location</label>
+                      <input
+                        value={form.location}
+                        onChange={e => setForm({ ...form, location: e.target.value })}
+                      />
+                    </div>
+                    <div className="field-row">
+                      <div className="field">
+                        <label>Price</label>
+                        <input
+                          type="number"
+                          value={form.price}
+                          onChange={e => setForm({ ...form, price: e.target.value })}
+                        />
+                      </div>
+                      <div className="field">
+                        <label>Status</label>
+                        <select
+                          value={form.status}
+                          onChange={e => setForm({ ...form, status: e.target.value })}
+                        >
+                          <option value="AVAILABLE">Available</option>
+                          <option value="PENDING">Pending</option>
+                          <option value="SOLD">Sold</option>
+                        </select>
+                      </div>
+                    </div>
+                    {message && <div className="error-text" style={{ color: '#6ee7b7' }}>{message}</div>}
+                    <button className="btn btn-primary" style={{ marginTop: '0.5rem' }}>
+                      Create
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              <div className="card" style={{ gridColumn: 'span 2' }}>
+                <div className="card-header">
+                  <span className="card-title">
+                    {loading ? 'Loading properties…' : `Properties (${items.length})`}
+                  </span>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        {canManage && <th>Quick Actions</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map(p => (
+                        <tr key={p.id}>
+                          <td>{p.title}</td>
+                          <td>{p.location}</td>
+                          <td>${p.price.toLocaleString()}</td>
+                          <td>
+                            <span className={\`status-pill status-\${p.status}\`}>{p.status}</span>
+                          </td>
+                          <td>{p.assignedTo || <span className="muted">Unassigned</span>}</td>
+                          {canManage && (
+                            <td>
+                              <select
+                                value={p.status}
+                                onChange={e => handleStatusChange(p.id, e.target.value)}
+                              >
+                                <option value="AVAILABLE">Available</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="SOLD">Sold</option>
+                              </select>
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                      {items.length === 0 && (
+                        <tr>
+                          <td colSpan={canManage ? 6 : 5} className="muted">
+                            No properties found.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      }
+
+      function EmployeesView({ auth }) {
+        const [items, setItems] = React.useState([]);
+        const [form, setForm] = React.useState({
+          name: '',
+          email: '',
+          password: '',
+          role: 'SALES'
+        });
+        const [message, setMessage] = React.useState('');
+
+        const canManage = auth.user.role === 'SUPER_ADMIN' || auth.user.role === 'ADMIN';
+        if (!canManage) {
+          return <div className="muted">Only Admins can manage employees.</div>;
+        }
+
+        const load = React.useCallback(async () => {
+          const res = await auth.authFetch(\`\${API_BASE}/employees\`);
+          if (!res.ok) return;
+          const data = await res.json();
+          setItems(data);
+        }, [auth]);
+
+        React.useEffect(() => {
+          load();
+        }, [load]);
+
+        const handleCreate = async e => {
+          e.preventDefault();
+          setMessage('');
+          const res = await auth.authFetch(\`\${API_BASE}/employees\`, {
+            method: 'POST',
+            body: JSON.stringify(form)
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMessage(body.message || 'Failed to create employee');
+            return;
+          }
+          setForm({ name: '', email: '', password: '', role: 'SALES' });
+          setMessage('Employee created');
+          load();
+        };
+
+        return (
+          <>
+            <div className="section-header">
+              <div>
+                <div className="section-title">Employees</div>
+                <div className="section-sub">
+                  Manage Admins and Sales users. Super Admin can also manage Super Admins.
+                </div>
+              </div>
+            </div>
+
+            <div className="grid">
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Add Employee</span>
+                </div>
+                <form onSubmit={handleCreate}>
+                  <div className="field">
+                    <label>Name</label>
+                    <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label>Email</label>
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={e => setForm({ ...form, email: e.target.value })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Password</label>
+                    <input
+                      type="password"
+                      value={form.password}
+                      onChange={e => setForm({ ...form, password: e.target.value })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Role</label>
+                    <select
+                      value={form.role}
+                      onChange={e => setForm({ ...form, role: e.target.value })}
+                    >
+                      <option value="ADMIN">Admin</option>
+                      <option value="SALES">Sales</option>
+                      {auth.user.role === 'SUPER_ADMIN' && (
+                        <option value="SUPER_ADMIN">Super Admin</option>
+                      )}
+                    </select>
+                  </div>
+                  {message && <div className="error-text">{message}</div>}
+                  <button className="btn btn-primary" style={{ marginTop: '0.5rem' }}>
+                    Create
+                  </button>
+                </form>
+              </div>
+
+              <div className="card" style={{ gridColumn: 'span 2' }}>
+                <div className="card-header">
+                  <span className="card-title">Employee List</span>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map(e => (
+                        <tr key={e.id}>
+                          <td>{e.name}</td>
+                          <td>{e.email}</td>
+                          <td>{e.role}</td>
+                        </tr>
+                      ))}
+                      {items.length === 0 && (
+                        <tr>
+                          <td colSpan="3" className="muted">
+                            No employees yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      }
+
+      function SalesView({ auth }) {
+        const [items, setItems] = React.useState([]);
+        const [properties, setProperties] = React.useState([]);
+        const [form, setForm] = React.useState({
+          propertyId: '',
+          amount: '',
+          status: 'PENDING'
+        });
+
+        const load = React.useCallback(async () => {
+          const [sRes, pRes] = await Promise.all([
+            auth.authFetch(\`\${API_BASE}/sales\`),
+            auth.authFetch(\`\${API_BASE}/properties\`)
+          ]);
+          if (!sRes.ok || !pRes.ok) return;
+          const sData = await sRes.json();
+          const pData = await pRes.json();
+          setItems(sData);
+          setProperties(pData);
+        }, [auth]);
+
+        React.useEffect(() => {
+          load();
+        }, [load]);
+
+        const handleCreate = async e => {
+          e.preventDefault();
+          const res = await auth.authFetch(\`\${API_BASE}/sales\`, {
+            method: 'POST',
+            body: JSON.stringify({
+              propertyId: form.propertyId,
+              amount: Number(form.amount),
+              status: form.status
+            })
+          });
+          if (!res.ok) return;
+          setForm({ propertyId: '', amount: '', status: 'PENDING' });
+          load();
+        };
+
+        return (
+          <>
+            <div className="section-header">
+              <div>
+                <div className="section-title">Sales</div>
+                <div className="section-sub">
+                  {auth.user.role === 'SALES'
+                    ? 'Work with your assigned properties and update sales progress.'
+                    : 'Track and manage sales across the team.'}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid">
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Add Sales Record</span>
+                </div>
+                <form onSubmit={handleCreate}>
+                  <div className="field">
+                    <label>Property</label>
+                    <select
+                      value={form.propertyId}
+                      onChange={e => setForm({ ...form, propertyId: e.target.value })}
+                    >
+                      <option value="">Select property…</option>
+                      {properties.map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.title} ({p.status})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label>Amount</label>
+                    <input
+                      type="number"
+                      value={form.amount}
+                      onChange={e => setForm({ ...form, amount: e.target.value })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Status</label>
+                    <select
+                      value={form.status}
+                      onChange={e => setForm({ ...form, status: e.target.value })}
+                    >
+                      <option value="PENDING">Pending</option>
+                      <option value="COMPLETED">Completed</option>
+                    </select>
+                  </div>
+                  <button className="btn btn-primary" style={{ marginTop: '0.5rem' }}>
+                    Save
+                  </button>
+                </form>
+              </div>
+
+              <div className="card" style={{ gridColumn: 'span 2' }}>
+                <div className="card-header">
+                  <span className="card-title">Sales Records</span>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Property</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map(s => {
+                        const prop = properties.find(p => p.id === s.propertyId);
+                        return (
+                          <tr key={s.id}>
+                            <td>{s.id}</td>
+                            <td>{prop ? prop.title : s.propertyId}</td>
+                            <td>${s.amount.toLocaleString()}</td>
+                            <td>
+                              <span
+                                className={\`status-pill status-\${
+                                  s.status === 'COMPLETED' ? 'COMPLETED' : 'PENDING_SALE'
+                                }\`}
+                              >
+                                {s.status}
+                              </span>
+                            </td>
+                            <td>{new Date(s.createdAt).toLocaleString()}</td>
+                          </tr>
+                        );
+                      })}
+                      {items.length === 0 && (
+                        <tr>
+                          <td colSpan="5" className="muted">
+                            No sales yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      }
+
+      function AppShell({ auth }) {
+        const [view, setView] = React.useState('dashboard');
+
+        const navItems = [
+          { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+          { id: 'properties', label: 'Properties', icon: '🏠' },
+          { id: 'employees', label: 'Employees', icon: '👥', roles: ['SUPER_ADMIN', 'ADMIN'] },
+          { id: 'sales', label: 'Sales', icon: '💼' }
+        ];
+
+        const filteredNav = navItems.filter(
+          item => !item.roles || item.roles.includes(auth.user.role)
+        );
+
+        return (
+          <div className="app-shell">
+            <aside className="sidebar">
+              <div>
+                <h1>Admin Panel</h1>
+                <div className="nav-section">
+                  <div className="nav-title">Navigation</div>
+                  {filteredNav.map(item => (
+                    <div
+                      key={item.id}
+                      className={\`nav-item \${view === item.id ? 'active' : ''}\`}
+                      onClick={() => setView(item.id)}
+                    >
+                      <span className="icon">{item.icon}</span>
+                      <span>{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </aside>
+            <main className="main">
+              <header className="topbar">
+                <div className="topbar-left">
+                  <span className="pill">
+                    Signed in as <strong>{auth.user.name}</strong>
+                  </span>
+                  <span className="badge-role">{auth.user.role}</span>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <button className="btn" onClick={auth.logout}>
+                    Logout
+                  </button>
+                </div>
+              </header>
+              <section className="content">
+                {view === 'dashboard' && <DashboardOverview auth={auth} />}
+                {view === 'properties' && <PropertiesView auth={auth} />}
+                {view === 'employees' && <EmployeesView auth={auth} />}
+                {view === 'sales' && <SalesView auth={auth} />}
+              </section>
+            </main>
+          </div>
+        );
+      }
+
+      function Root() {
+        const auth = useAuth();
+        const [loginError, setLoginError] = React.useState('');
+        const [loading, setLoading] = React.useState(false);
+
+        const handleLogin = async (email, password) => {
+          setLoginError('');
+          setLoading(true);
+          try {
+            await auth.login(email, password);
+          } catch (e) {
+            setLoginError(e.message);
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        if (!auth.user) {
+          return <LoginScreen onLogin={handleLogin} loading={loading} error={loginError} />;
+        }
+
+        return <AppShell auth={auth} />;
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<Root />);
+    </script>
+  </body>
+</html>
+
